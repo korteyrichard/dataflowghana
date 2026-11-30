@@ -1041,7 +1041,7 @@ class AdminDashboardController extends Controller
         $enabled = $request->boolean('enabled');
         Setting::set('maxdata_order_pusher_enabled', $enabled ? '1' : '0');
         $status = $enabled ? 'enabled' : 'disabled';
-        return redirect()->back()->with('success', "Max Data MTN Express order pusher {$status} successfully.");
+        return redirect()->back()->with('success', "Max Data MTN order pusher {$status} successfully.");
     }
 
     /**
@@ -1089,7 +1089,7 @@ class AdminDashboardController extends Controller
             try {
                 $isMtnExpress = $order->products->contains(fn($p) => stripos($p->name, 'mtn express') !== false);
                 $isMtn = stripos($order->network, 'mtn') !== false;
-                if ($isMtnExpress && $maxDataEnabled) {
+                if ($isMtn && $maxDataEnabled) {
                     (new \App\Services\MaxDataOrderPusherService())->pushOrderToApi($order);
                 } elseif ($isMtnExpress && $dataworksEnabled) {
                     (new DataworksOrderPusherService())->pushOrderToApi($order);

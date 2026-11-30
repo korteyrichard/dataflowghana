@@ -152,9 +152,9 @@ class BulkOrderController extends Controller
                     $isMtn = !$isMtnExpress && stripos($order->network, 'mtn') !== false;
                     $isTelecelOrAt = in_array(strtolower($order->network), ['telecel', 'ishare', 'bigtime', 'airteltigo']);
 
-                    if ($isMtnExpress && $maxDataEnabled) {
+                    if (($isMtnExpress || $isMtn) && $maxDataEnabled) {
                         if ((new \App\Services\MaxDataOrderPusherService())->pushOrderToApi($order)) {
-                            Log::info('Bulk MTN Express order pushed to Max Data', ['order_id' => $order->id]);
+                            Log::info('Bulk MTN order pushed to Max Data', ['order_id' => $order->id]);
                         }
                     } elseif ($isMtnExpress && $dataworksEnabled) {
                         (new DataworksOrderPusherService())->pushOrderToApi($order);

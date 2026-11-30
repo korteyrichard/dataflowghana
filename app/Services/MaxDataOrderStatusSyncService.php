@@ -48,7 +48,7 @@ class MaxDataOrderStatusSyncService
                                 try {
                                     (new MoolreSmsService())->sendSms(
                                         $order->user->phone,
-                                        "Your MTN Express order #{$order->id} has been delivered successfully. Thank you!"
+                                        "Your MTN order #{$order->id} has been delivered successfully. Thank you!"
                                     );
                                 } catch (\Throwable $e) {
                                     Log::error('Max Data completion SMS failed', [

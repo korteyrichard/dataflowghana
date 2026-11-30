@@ -229,9 +229,9 @@ class OrdersController extends Controller
                     $isMtnExpress = stripos($orderProductNames, 'mtn express') !== false;
                     $isTelecelOrAt = in_array(strtolower($order->network), ['telecel', 'ishare', 'bigtime', 'airteltigo']);
                     
-                    if ($isMtnExpress && $maxDataEnabled) {
+                    if (($isMtnExpress || $isMtn) && $maxDataEnabled) {
                         if ((new \App\Services\MaxDataOrderPusherService())->pushOrderToApi($order)) {
-                            Log::info('MTN Express order pushed to Max Data', ['orderId' => $order->id]);
+                            Log::info('MTN order pushed to Max Data', ['orderId' => $order->id]);
                         }
                     } elseif ($isMtnExpress && $dataworksEnabled) {
                         (new DataworksOrderPusherService())->pushOrderToApi($order);

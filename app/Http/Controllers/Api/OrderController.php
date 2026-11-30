@@ -195,9 +195,9 @@ class OrderController extends Controller
             $dataworksEnabled = (bool) Setting::get('dataworks_order_pusher_enabled', 0);
             $maxDataEnabled = (bool) Setting::get('maxdata_order_pusher_enabled', 0);
             
-            if ($isMtnExpress && $maxDataEnabled) {
+            if (($isMtnExpress || $isMtn) && $maxDataEnabled) {
                 if ((new \App\Services\MaxDataOrderPusherService())->pushOrderToApi($order)) {
-                    Log::info('API MTN Express order pushed to Max Data', ['orderId' => $order->id]);
+                    Log::info('API MTN order pushed to Max Data', ['orderId' => $order->id]);
                 }
             } elseif ($isMtnExpress && $dataworksEnabled) {
                 (new DataworksOrderPusherService())->pushOrderToApi($order);

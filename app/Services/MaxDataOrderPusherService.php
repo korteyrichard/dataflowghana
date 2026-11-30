@@ -31,10 +31,10 @@ class MaxDataOrderPusherService
         }
 
         $items = $order->products()->withPivot('quantity', 'price', 'beneficiary_number', 'product_variant_id')->get();
-        $item = $items->first(fn ($product) => stripos($product->name, 'mtn express') !== false);
+        $item = $items->first(fn ($product) => stripos($product->name, 'mtn') !== false);
 
         if (!$item) {
-            Log::warning('Max Data skipped a non MTN Express order', ['order_id' => $order->id]);
+            Log::warning('Max Data skipped a non-MTN order', ['order_id' => $order->id]);
             return false;
         }
 
@@ -51,7 +51,7 @@ class MaxDataOrderPusherService
         try {
             $bundleId = $this->findBundleId($sizeMb);
             if (!$bundleId) {
-                Log::error('Max Data package could not be matched to MTN Express bundle size', [
+                Log::error('Max Data package could not be matched to MTN bundle size', [
                     'order_id' => $order->id,
                     'size_mb' => $sizeMb,
                 ]);

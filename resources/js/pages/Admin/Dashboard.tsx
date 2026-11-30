@@ -502,13 +502,13 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
 
-            {/* Max Data Order Pusher (MTN Express) */}
+            {/* Max Data Order Pusher (MTN and MTN Express) */}
             <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-md">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-lg font-medium text-gray-900 dark:text-white">Max Data Order Pusher (MTN Express)</h4>
+                  <h4 className="text-lg font-medium text-gray-900 dark:text-white">Max Data Order Pusher (MTN and MTN Express)</h4>
                   <p className="text-sm text-gray-500 dark:text-gray-300">
-                    {maxDataOrderPusherEnabled ? 'MTN Express orders are being pushed to Max Data API' : 'Max Data order pushing is disabled'}
+                    {maxDataOrderPusherEnabled ? 'MTN and MTN Express orders are being pushed to Max Data API' : 'Max Data order pushing is disabled'}
                   </p>
                 </div>
                 <button
