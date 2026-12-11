@@ -49,6 +49,7 @@ interface AdminDashboardProps extends PageProps {
   rexamartOrderPusherEnabled: boolean;
   codeCraftTelecelOrderPusherEnabled: boolean;
   bundlePortalMtnApiEnabled: boolean;
+  bundlePortalMtn2ApiEnabled: boolean;
   bundlePortalApiEnabled: boolean;
   dataworksOrderPusherEnabled: boolean;
   maxDataOrderPusherEnabled: boolean;
@@ -92,6 +93,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   rexamartOrderPusherEnabled,
   codeCraftTelecelOrderPusherEnabled,
   bundlePortalMtnApiEnabled,
+  bundlePortalMtn2ApiEnabled,
   bundlePortalApiEnabled,
   dataworksOrderPusherEnabled,
   maxDataOrderPusherEnabled,
@@ -149,6 +151,12 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const toggleBundlePortalMtnApi = () => {
     router.post(route('admin.bundleportal-mtn-api.toggle'), {
       enabled: !bundlePortalMtnApiEnabled
+    });
+  };
+
+  const toggleBundlePortalMtn2Api = () => {
+    router.post(route('admin.bundleportal-mtn2-api.toggle'), {
+      enabled: !bundlePortalMtn2ApiEnabled
     });
   };
 
@@ -448,6 +456,30 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <span
                     className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
                       bundlePortalMtnApiEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {/* Bundle Portal MTN_2 Order Pusher (MTN Express only) */}
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-md">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="text-lg font-medium text-gray-900 dark:text-white">Bundle Portal MTN_2 Order Pusher (MTN Express only)</h4>
+                  <p className="text-sm text-gray-500 dark:text-gray-300">
+                    {bundlePortalMtn2ApiEnabled ? 'MTN Express orders are being pushed to Bundle Portal using MTN_2' : 'Bundle Portal MTN_2 order pushing is disabled'}
+                  </p>
+                </div>
+                <button
+                  onClick={toggleBundlePortalMtn2Api}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
+                    bundlePortalMtn2ApiEnabled ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-600'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      bundlePortalMtn2ApiEnabled ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
                 </button>

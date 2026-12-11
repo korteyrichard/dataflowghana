@@ -18,6 +18,7 @@ use App\Services\DataSourceOrderPusherService;
 use App\Services\RexamartOrderPusherService;
 use App\Services\CodeCraftTelecelOrderPusherService;
 use App\Services\BundlePortalMtnOrderPusherService;
+use App\Services\BundlePortalMtn2OrderPusherService;
 use App\Services\BundlePortalOrderPusherService;
 use App\Services\DataworksOrderPusherService;
 use App\Models\Setting;
@@ -218,6 +219,7 @@ class OrdersController extends Controller
             $rexamartEnabled = (bool) Setting::get('rexamart_order_pusher_enabled', 0);
             $codeCraftTelecelEnabled = (bool) Setting::get('codecraft_telecel_order_pusher_enabled', 0);
             $bundlePortalMtnEnabled = (bool) Setting::get('bundleportal_mtn_api_enabled', 0);
+            $bundlePortalMtn2Enabled = (bool) Setting::get('bundleportal_mtn2_api_enabled', 0);
             $bundlePortalEnabled = (bool) Setting::get('bundleportal_api_enabled', 0);
             $dataworksEnabled = (bool) Setting::get('dataworks_order_pusher_enabled', 0);
             $maxDataEnabled = (bool) Setting::get('maxdata_order_pusher_enabled', 0);
@@ -239,6 +241,9 @@ class OrdersController extends Controller
                     } elseif ($isMtn && !$isMtnExpress && $bundlePortalMtnEnabled) {
                         (new BundlePortalMtnOrderPusherService())->pushOrderToApi($order);
                         Log::info('MTN order pushed to BundlePortal', ['orderId' => $order->id]);
+                    } elseif ($isMtnExpress && $bundlePortalMtn2Enabled) {
+                        (new BundlePortalMtn2OrderPusherService())->pushOrderToApi($order);
+                        Log::info('MTN order pushed to BundlePortal MTN_2', ['orderId' => $order->id, 'is_mtn_express' => $isMtnExpress]);
                     } elseif ($isMtnExpress || $isMtn) {
                         $order->update(['api_status' => 'disabled']);
                         Log::info('MTN order pusher disabled - skipping', ['orderId' => $order->id, 'is_mtn_express' => $isMtnExpress]);

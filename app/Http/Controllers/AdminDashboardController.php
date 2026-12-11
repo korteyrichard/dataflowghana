@@ -19,6 +19,7 @@ use App\Services\CodeCraftMtnOrderPusherService;
 use App\Services\DataSourceOrderPusherService;
 use App\Services\DataEasyOrderPusherService;
 use App\Services\BundlePortalMtnOrderPusherService;
+use App\Services\BundlePortalMtn2OrderPusherService;
 use App\Services\BundlePortalOrderPusherService;
 use App\Services\DataworksOrderPusherService;
 
@@ -76,6 +77,7 @@ class AdminDashboardController extends Controller
             'rexamartOrderPusherEnabled' => (bool) Setting::get('rexamart_order_pusher_enabled', 0),
             'codeCraftTelecelOrderPusherEnabled' => (bool) Setting::get('codecraft_telecel_order_pusher_enabled', 0),
             'bundlePortalMtnApiEnabled' => (bool) Setting::get('bundleportal_mtn_api_enabled', 0),
+            'bundlePortalMtn2ApiEnabled' => (bool) Setting::get('bundleportal_mtn2_api_enabled', 0),
             'bundlePortalApiEnabled' => (bool) Setting::get('bundleportal_api_enabled', 0),
             'dataworksOrderPusherEnabled' => (bool) Setting::get('dataworks_order_pusher_enabled', 0),
             'maxDataOrderPusherEnabled' => (bool) Setting::get('maxdata_order_pusher_enabled', 0),
@@ -266,7 +268,9 @@ class AdminDashboardController extends Controller
             return $order;
         });
 
-        $dailyTotalSales = Order::whereDate('created_at', today())->sum('total');
+        $dailyTotalSales = Order::whereDate('created_at', today())
+            ->where('status', '!=', 'cancelled')
+            ->sum('total');
         $allNetworks = Order::select('network')->distinct()->where('network', '!=', null)->orderBy('network')->pluck('network');
         $pendingOrdersCount = Order::where('status', 'pending')->count();
         $processingOrdersCount = Order::where('status', 'processing')->count();
@@ -1020,6 +1024,14 @@ class AdminDashboardController extends Controller
         return redirect()->back()->with('success', "Bundle Portal MTN order pusher {$status} successfully.");
     }
 
+    public function toggleBundlePortalMtn2Api(Request $request)
+    {
+        $enabled = $request->boolean('enabled');
+        Setting::set('bundleportal_mtn2_api_enabled', $enabled ? '1' : '0');
+        $status = $enabled ? 'enabled' : 'disabled';
+        return redirect()->back()->with('success', "Bundle Portal MTN_2 order pusher {$status} successfully.");
+    }
+
     public function toggleBundlePortalApi(Request $request)
     {
         $enabled = $request->input('enabled', false);
@@ -1076,10 +1088,11 @@ class AdminDashboardController extends Controller
         }
 
         $bundlePortalMtnEnabled = (bool) Setting::get('bundleportal_mtn_api_enabled', 0);
+        $bundlePortalMtn2Enabled = (bool) Setting::get('bundleportal_mtn2_api_enabled', 0);
         $dataworksEnabled = (bool) Setting::get('dataworks_order_pusher_enabled', 0);
         $maxDataEnabled = (bool) Setting::get('maxdata_order_pusher_enabled', 0);
 
-        if (!$bundlePortalMtnEnabled && !$dataworksEnabled && !$maxDataEnabled) {
+        if (!$bundlePortalMtnEnabled && !$bundlePortalMtn2Enabled && !$dataworksEnabled && !$maxDataEnabled) {
             return redirect()->back()->with('error', 'No MTN pusher is currently enabled.');
         }
 
@@ -1095,6 +1108,8 @@ class AdminDashboardController extends Controller
                     (new DataworksOrderPusherService())->pushOrderToApi($order);
                 } elseif ($isMtn && !$isMtnExpress && $bundlePortalMtnEnabled) {
                     (new BundlePortalMtnOrderPusherService())->pushOrderToApi($order);
+                } elseif ($isMtnExpress && $bundlePortalMtn2Enabled) {
+                    (new BundlePortalMtn2OrderPusherService())->pushOrderToApi($order);
                 }
 
                 $order->refresh();

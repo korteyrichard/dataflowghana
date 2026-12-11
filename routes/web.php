@@ -112,6 +112,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->name('admin.')->group(fun
     Route::post('admin/toggle-rexamart-order-pusher', [\App\Http\Controllers\AdminDashboardController::class, 'toggleRexamartOrderPusher'])->name('toggle.rexamart.order.pusher');
     Route::post('admin/toggle-codecraft-telecel-order-pusher', [\App\Http\Controllers\AdminDashboardController::class, 'toggleCodecraftTelecelOrderPusher'])->name('toggle.codecraft.telecel.order.pusher');
     Route::post('admin/bundleportal-mtn-api/toggle', [\App\Http\Controllers\AdminDashboardController::class, 'toggleBundlePortalMtnApi'])->name('bundleportal-mtn-api.toggle');
+    Route::post('admin/bundleportal-mtn2-api/toggle', [\App\Http\Controllers\AdminDashboardController::class, 'toggleBundlePortalMtn2Api'])->name('bundleportal-mtn2-api.toggle');
     Route::post('admin/bundleportal-api/toggle', [\App\Http\Controllers\AdminDashboardController::class, 'toggleBundlePortalApi'])->name('bundleportal-api.toggle');
     Route::post('admin/dataworks-order-pusher/toggle', [\App\Http\Controllers\AdminDashboardController::class, 'toggleDataworksOrderPusher'])->name('dataworks-order-pusher.toggle');
     Route::post('admin/maxdata-order-pusher/toggle', [\App\Http\Controllers\AdminDashboardController::class, 'toggleMaxDataOrderPusher'])->name('maxdata-order-pusher.toggle');

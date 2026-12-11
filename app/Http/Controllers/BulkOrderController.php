@@ -14,6 +14,7 @@ use App\Services\DataMastaOrderPusherService;
 use App\Services\RexamartOrderPusherService;
 use App\Services\CodeCraftTelecelOrderPusherService;
 use App\Services\BundlePortalMtnOrderPusherService;
+use App\Services\BundlePortalMtn2OrderPusherService;
 use App\Services\BundlePortalOrderPusherService;
 use App\Services\DataworksOrderPusherService;
 use App\Services\DataEasyOrderPusherService;
@@ -135,6 +136,7 @@ class BulkOrderController extends Controller
             DB::commit();
 
             $bundlePortalMtnEnabled = (bool) Setting::get('bundleportal_mtn_api_enabled', 0);
+            $bundlePortalMtn2Enabled = (bool) Setting::get('bundleportal_mtn2_api_enabled', 0);
             $bundlePortalEnabled = (bool) Setting::get('bundleportal_api_enabled', 0);
             $dataworksEnabled = (bool) Setting::get('dataworks_order_pusher_enabled', 0);
             $maxDataEnabled = (bool) Setting::get('maxdata_order_pusher_enabled', 0);
@@ -148,7 +150,8 @@ class BulkOrderController extends Controller
 
             foreach ($createdOrders as $order) {
                 try {
-                    $isMtnExpress = strtoupper(trim($order->network)) === 'MTN EXPRESS';
+                    $isMtnExpress = strtoupper(trim($order->network)) === 'MTN EXPRESS'
+                        || $order->products->contains(fn ($product) => stripos($product->name, 'mtn express') !== false);
                     $isMtn = !$isMtnExpress && stripos($order->network, 'mtn') !== false;
                     $isTelecelOrAt = in_array(strtolower($order->network), ['telecel', 'ishare', 'bigtime', 'airteltigo']);
 
@@ -162,6 +165,9 @@ class BulkOrderController extends Controller
                     } elseif ($isMtn && $bundlePortalMtnEnabled) {
                         (new BundlePortalMtnOrderPusherService())->pushOrderToApi($order);
                         Log::info('Bulk MTN order pushed to BundlePortal', ['order_id' => $order->id]);
+                    } elseif ($isMtnExpress && $bundlePortalMtn2Enabled) {
+                        (new BundlePortalMtn2OrderPusherService())->pushOrderToApi($order);
+                        Log::info('Bulk MTN order pushed to BundlePortal MTN_2', ['order_id' => $order->id, 'is_mtn_express' => $isMtnExpress]);
                     } elseif ($isMtnExpress || $isMtn) {
                         $order->update(['api_status' => 'disabled']);
                         Log::warning('MTN pusher disabled for bulk order', ['order_id' => $order->id, 'is_mtn_express' => $isMtnExpress]);
